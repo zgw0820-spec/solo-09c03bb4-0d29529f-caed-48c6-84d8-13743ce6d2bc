@@ -27,10 +27,23 @@ services:
       PROM_NEW_URL: http://prom-new:9102
       # 2026-11-30T08:00:00Z — matches the fixtures
       SWITCHOVER: "1796025600"
+      # backfill starts here with a zero count; 2026-11-30T07:00:00Z
+      INITIAL_TIME: "1796022000"
+      METRIC: "http_requests_total"
+      # confirmed total/progress survive API restarts
+      STATE_FILE: /state/backfill.json
       BASELINE_LOOKBACK_SECONDS: "300"
       HTTP_TIMEOUT_SECONDS: "5"
+    volumes:
+      - api-state:/state
     ports:
       - "8080:8000"
     depends_on:
       - prom-old
       - prom-new
+    # single instance: the backfill coordinator and state are in-process
+    deploy:
+      replicas: 1
+
+volumes:
+  api-state:
